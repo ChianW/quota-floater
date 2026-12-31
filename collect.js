@@ -489,7 +489,10 @@ function keepLastGood(next, prev) {
   return {
     ...next,
     plan: next.plan || prev.plan,
-    status: 'ok',
+    // A dead credential must not masquerade as ok: stale windows stay for
+    // continuity, but an unauthorized status carries through so the card
+    // shows why the numbers are old.
+    status: next.status === 'unauthorized' ? 'unauthorized' : 'ok',
     windows: prev.windows,
     usage: next.usage || prev.usage,
     lowestPct: minRemain(prev.windows),
