@@ -4,7 +4,7 @@
 
 - 产品根：`C:\Users\wangq\Desktop\quota-floater`
 - 配套英文：`README.md`、`docs/AGENT.md`、`docs/PROVIDERS.md`、`docs/WIZARD.md`
-- **2026-08-26 起已有公开仓库**：`ChianW/quota-floater`（main，v0.1.0 Release 已带 zip）。本机目录即仓库工作区；日常小改动可正常 commit，push/发版仍先问用户。
+- **2026-08-26 起已有公开仓库**：`ChianW/quota-floater`（main，Release 已带 zip）。**当前版本 v0.1.2**（2027-01-01，用户明确授权，含 12-23 keepLastGood 修复）。本机目录即仓库工作区；日常小改动可正常 commit，push/发版仍先问用户。
 - **禁止**把 cookie / JWT / API key 写进文档、聊天或 zip
 
 ---
@@ -181,7 +181,7 @@ cd /d C:\Users\wangq\Desktop\quota-floater
 
 - **`ui.py` 只读 snapshot。** 60s tick 才可能再跑 `collect.js`。折叠/展开打 `collect=skip`，禁止为 UI 状态去探测。
 - **无凭据 → skip。** 该 collect 函数 `return null`，snapshot 里不出现这一行。不要编一行空卡。
-- **探测失败 → last-good。** `keepLastGood`：本跳 `windows` 为空，且上一份 snapshot 同 id 有非空窗 → 沿用旧窗，`note: last good`。对 **所有** 已返回的 provider 都做（不只 Cursor/AG/OpenRouter）。单家 throw 不让整次 collect 崩。
+- **探测失败 → last-good。** `keepLastGood`：本跳 `windows` 为空，且上一份 snapshot 同 id 有非空窗 → 沿用旧窗，`note: last good`。对 **所有** 已返回的 provider 都做（不只 Cursor/AG/OpenRouter）。单家 throw 不让整次 collect 崩。**status 不一律写 ok（v0.1.2 起）**：本跳 `unauthorized`（凭据失效，如 OpenCode Go `api_key_expired`）原样透传，卡片显示 unauthorized 而不是 ok。
 - **`sanitize()`** 只留：`id` `name` `plan` `status` `windows` `usage` `lowestPct` `note`。密钥 / cookie / JWT / CSRF / 邮箱不进 snapshot。
 - **读 JSON 剥 BOM，写 UTF-8 无 BOM**（`ui.py` `read_json` / `collect.js` `readJson` + `writeJsonNoBom`）。
 - Antigravity：需要本机 `language_server.exe` + CSRF。WMI **必须** `Name='language_server.exe'`。`ag-endpoint.json` 缓存 pid/ports，未运行时 45s 内跳过 WMI。
@@ -292,10 +292,11 @@ wizard 重启浮窗同样带 Name 过滤：`Name='pythonw.exe'` 再匹配命令�
 
 | 项 | 状态 | 不要做 |
 | --- | --- | --- |
-| Kimi **月池** | 未接通。需要 **未过期** 的 www.kimi.com `kimi-auth`。OAuth 不够。旧网站会话曾于 2026-08-15 过期。向导已写，方案未闭环。 | 不要把 kimi-code JWT 当月池；不要把 cookie 贴进聊天；不要编一个月接口 |
+| Kimi **月池** | 未接通。需要 **未过期** 的 www.kimi.com `kimi-auth`。OAuth 不够。旧网站会话曾于 2026-08-15 过期。向导已写，方案未闭环。**2027-01-01 复核**：`secrets.json` 里仍是那把过期会话（`status` → exp 2026-08-15、live 401）；本机 Chrome/Edge cookie 库也没有活会话（`kimi-web-auth.py` → `edge_unusable`）→ 只能由人走 `docs/WIZARD.md`。另一个隐患：`kimi-web-auth.js` 的 `fromSecretsFile()` 带 `allowExpired: true`，过期 token 会短路，永远走不到 cookie 路径。 | 不要把 kimi-code JWT 当月池；不要把 cookie 贴进聊天；不要编一个月接口 |
+| OpenCode Go | **2027-01-01：key 已过期**（`zen/go/v1/usage` → 401 `api_key_expired`，服务器原话「Create a new API key in OpenCode Console… Signing in again will not renew this key」）。同一把 key 存在于 4 处：`~/.local/share/opencode/auth.json`、`~/.zcode/auth.json`（opencode-go）、`~/.pi/agent/auth.json`、用户环境变量 `TOKEN_MONITOR_OPENCODE_API_KEY`；GitHub `ChianW/chian.io` 的 secret `OPENCODE_GO_API_KEY` 同源。换新 key 时 5 处一起更新。Console 在 Chrome 里无登录态；GitHub（ChianW）与两个 Google 号对 OpenCode Console 都是首次授权页 → 账号身份待用户确认，**不要替用户点授权/新建账号**。 | 不要把 key 打进聊天；不要猜登录身份 |
 | Claude | **已接线**（2026-08-26，vendor `limitCollector.js` 整文件）。本机无凭据，只验证了 skip 路径；happy path 未在本机验证 | 首台真实 Claude 机器的验证结论记回 `docs/SETUP.md` |
 | Codex | **已接线**（同上）。本机无 `~\.codex\auth.json` | 同上 |
-| GitHub | **已开仓库并发布 v0.1.0 / v0.1.1**（2026-08-26，用户明确授权）；以后发版照 `docs/RELEASE.md` | 不要在未授权下做后续 push/发版 |
+| GitHub | **已开仓库并发布 v0.1.0 / v0.1.1**（2026-08-26，用户明确授权）、**v0.1.2**（2027-01-01，用户明确授权；提交 538e274 修复 / 5ce40ea GIF / f2de4ed 发版，tag 与 main 同指 f2de4ed）；以后发版照 `docs/RELEASE.md` | 不要在未授权下做后续 push/发版 |
 | git | 已 init / commit / push（按用户指示） | 未经用户要求不再做 push / 发版 |
 | 发布形态 | 已定：**免费 MIT + GitHub Releases**；Sponsors 可选 | **不要做付费墙** |
 | DeepSeek 独立 key | 本机无 `DEEPSEEK_*` env；峰谷 UI 已为 OpenCode 工作 | 不要为了对齐峰谷去改卡片缝/rst 语义 |
