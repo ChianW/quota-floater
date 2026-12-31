@@ -3,6 +3,27 @@
 All notable changes to Quota Floater are documented here. User-facing voice:
 what you can now do that you could not before.
 
+## [0.1.2] - 2027-01-01
+
+### Fixed
+
+- **An expired credential no longer shows as `ok`.** When a provider answers
+  `unauthorized` (for example OpenCode Go's `api_key_expired`), the card keeps
+  the last-good windows but now carries the `unauthorized` status, so you can see
+  why the numbers are old instead of trusting a dead key.
+
+### Added
+
+- Chinese README (`README.zh-CN.md`) with a bilingual switcher.
+- Demo MP4 (`docs/assets/floater.mp4`, drag reorder + collapse + expand);
+  `scripts/capture-floater.py` records it automatically (timestamped frames,
+  hold-last 8 fps resampling).
+
+### Changed
+
+- Demo GIF (`docs/assets/floater.gif`) regenerated from the current floater.
+- The MP4 is marked as an auto-generated asset.
+
 ## [0.1.1] - 2026-08-26
 
 ### Added
