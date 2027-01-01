@@ -4,7 +4,7 @@
 
 - 产品根：`C:\Users\wangq\Desktop\quota-floater`
 - 配套英文：`README.md`、`docs/AGENT.md`、`docs/PROVIDERS.md`、`docs/WIZARD.md`
-- **2026-08-26 起已有公开仓库**：`ChianW/quota-floater`（main，Release 已带 zip）。**当前版本 v0.1.2**（2027-01-01，用户明确授权，含 12-23 keepLastGood 修复）。本机目录即仓库工作区；日常小改动可正常 commit，push/发版仍先问用户。
+- **2026-08-26 起已有公开仓库**：`ChianW/quota-floater`（main，Release 已带 zip）。**当前版本 v0.1.3**（2027-01-01，用户明确授权「commit，push，发版，全做」；v0.1.2 含 12-23 keepLastGood 修复，v0.1.3 含 Kimi 月池自动续期）。本机目录即仓库工作区；日常小改动可正常 commit，push/发版仍先问用户。
 - **禁止**把 cookie / JWT / API key 写进文档、聊天或 zip
 
 ---
@@ -296,7 +296,7 @@ wizard 重启浮窗同样带 Name 过滤：`Name='pythonw.exe'` 再匹配命令�
 | OpenCode Go | **2027-01-01 已解决**：旧 key（Console 默认 90 天）于 10-17 过期 → Console 新建永不过期、仅模型的 key「wangq-pc-clients (zcode/pi/opencode/AGI cron)」，写入 `~/.local/share/opencode/auth.json`、`~/.zcode/auth.json`、`~/.pi/agent/auth.json`（各留 `.bak-20270101-opencode-key`）、用户环境变量 `TOKEN_MONITOR_OPENCODE_API_KEY`、GitHub `ChianW/chian.io` secret `OPENCODE_GO_API_KEY`；`collect.js` → `opencode ok`，chat/completions 200（`billing_source: go`）。方法见方案库 `2027-01-01-opencode-go-expired-key-rotation-and-login-identity.md`。 | Console 账号是 email（`wong.chian@qq.com`），不是 GitHub/Google；不要把 key 打进聊天；再过期先查 Console 到期时间 |
 | Claude | **已接线**（2026-08-26，vendor `limitCollector.js` 整文件）。本机无凭据，只验证了 skip 路径；happy path 未在本机验证 | 首台真实 Claude 机器的验证结论记回 `docs/SETUP.md` |
 | Codex | **已接线**（同上）。本机无 `~\.codex\auth.json` | 同上 |
-| GitHub | **已开仓库并发布 v0.1.0 / v0.1.1**（2026-08-26，用户明确授权）、**v0.1.2**（2027-01-01，用户明确授权；提交 538e274 修复 / 5ce40ea GIF / f2de4ed 发版，tag 与 main 同指 f2de4ed）；以后发版照 `docs/RELEASE.md` | 不要在未授权下做后续 push/发版 |
+| GitHub | **已开仓库并发布 v0.1.0 / v0.1.1**（2026-08-26，用户明确授权）、**v0.1.2**（2027-01-01，用户明确授权；提交 538e274 修复 / 5ce40ea GIF / f2de4ed 发版）、**v0.1.3**（2027-01-01，用户明确授权；提交 6f6cf01 续期 / 6f41cf4 发版，tag 与 main 同指 6f41cf4）；以后发版照 `docs/RELEASE.md` | 不要在未授权下做后续 push/发版 |
 | git | 已 init / commit / push（按用户指示） | 未经用户要求不再做 push / 发版 |
 | 发布形态 | 已定：**免费 MIT + GitHub Releases**；Sponsors 可选 | **不要做付费墙** |
 | DeepSeek 独立 key | 本机无 `DEEPSEEK_*` env；峰谷 UI 已为 OpenCode 工作 | 不要为了对齐峰谷去改卡片缝/rst 语义 |

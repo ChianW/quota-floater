@@ -11,7 +11,7 @@ Reddit rule matrix and evidence: [REDDIT.md](REDDIT.md). Product docs: [SETUP.md
 | Screenshot (631x1407, dark backdrop) | `docs/assets/floater.png` | done |
 | State-demo GIF (expand -> collapse -> expand) | `docs/assets/floater.gif` | done, in README |
 | Repo topics | 10 topics set (claude-code, codex, kimi, cursor, ...) | done |
-| Release | v0.1.2 zip on GitHub Releases (re-check the latest tag on posting day) | done |
+| Release | v0.1.3 zip on GitHub Releases (re-check the latest tag on posting day) | done |
 | Demo MP4 (drag reorder + collapse + expand, ~10s) | `docs/assets/floater.mp4` | done — regenerate anytime: `python scripts/capture-floater.py`. Reddit/X prefer this native video over GIF links. |
 
 ## Account preconditions (check before Day 1)
@@ -190,7 +190,7 @@ upstream-style.
 
 6/ MIT, free, no paywall. Windows floater + CLI everywhere:
 https://github.com/ChianW/quota-floater
-v0.1.2 zip on Releases. Star it if it saves you a tab.
+v0.1.3 zip on Releases. Star it if it saves you a tab.
 ```
 
 ## 7. Product Hunt (Day T+14)
