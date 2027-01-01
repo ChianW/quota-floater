@@ -61,7 +61,8 @@ function blockedPath(abs) {
   const rel = posixRel(ROOT, abs);
   const parts = rel.split('/');
   const base = parts[parts.length - 1];
-  if (BLOCK_NAMES.has(base) || isBak(base)) return true;
+  // secrets.json* also covers the refresh lock and the tmp file used for atomic writes
+  if (BLOCK_NAMES.has(base) || isBak(base) || base.startsWith('secrets.json')) return true;
   return parts.some((p) => BLOCK_DIR_NAMES.has(p));
 }
 

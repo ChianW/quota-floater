@@ -56,7 +56,7 @@ That is the whole integration. The floater UI (`start.cmd` / `ui.py`) is optiona
 - **No credential → skip.** The collector returns nothing for that id. Do not invent a row.
 - **Probe failed → keep last-good** windows from the previous `snapshot.json` (`note: last good`).
 - **Antigravity** needs the IDE process. WMI must use a `Name` filter (`Name='language_server.exe'`). Never enumerate every `Win32_Process`.
-- **Kimi month pool** needs website `kimi-auth`. kimi-code OAuth is not enough. See [WIZARD.md](WIZARD.md).
+- **Kimi month pool** needs the www.kimi.com website session (`kimi-auth` + `kimi-refresh` in `secrets.json`, auto-renewed). kimi-code OAuth is not enough. See [WIZARD.md](WIZARD.md).
 - **Claude** reads Claude Code OAuth (`~/.claude/.credentials.json`, respects `CLAUDE_CONFIG_DIR`) or `CLAUDE_WEB_COOKIE`. The probe refreshes the token in place; first login is a human step.
 - **Codex** reads `~/.codex/auth.json`, created by a human `codex login`.
 - Credentials are read from local files / User env / Token Monitor `credentials.json`. Do not open the Settings UI.
@@ -91,5 +91,5 @@ Claude and Codex are wired through the vendored upstream `limitCollector.js` (no
 
 - Provider map: [PROVIDERS.md](PROVIDERS.md)
 - Agent setup & debug guide: [SETUP.md](SETUP.md)
-- Human-only Kimi cookie: [WIZARD.md](WIZARD.md)
+- Human-only Kimi `refresh_token` paste: [WIZARD.md](WIZARD.md)
 - Product start: [../README.md](../README.md)

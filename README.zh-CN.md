@@ -57,7 +57,7 @@ start.cmd                  # Windows 浮窗  |  macOS/Linux: python3 ui.py
 | "加上 DeepSeek 监测，key 我给你。" | 设置用户级环境变量 `DEEPSEEK_API_KEY`（按你平时给 agent 凭据的方式递交，agent 不会回显），开新终端，重新探测——卡片出现。 |
 | "为什么没有我的 Claude 卡片？" | 检查 `~/.claude/.credentials.json`；没有就告诉你唯一的人工步骤：用 Claude Code CLI 登录一次（或设 `CLAUDE_WEB_COOKIE`），然后验证卡片出现。 |
 | "看看我的 Codex 额度。" | 检查 `~/.codex/auth.json`；没有则人工步骤是 `codex login`（会开浏览器）。 |
-| "Kimi 的月度额度没显示。" | 跑 `node kimi-auth-wizard-io.js status`；月度池需要 www.kimi.com 的 cookie 粘贴——agent 把你引到 [docs/WIZARD.md](docs/WIZARD.md)，但绝不代碰 cookie。 |
+| "Kimi 的月度额度没显示。" | 跑 `node kimi-auth-wizard-io.js status`；月度池需要粘贴 www.kimi.com 的 `refresh_token`（约 3 个月内自动续期）——agent 把你引到 [docs/WIZARD.md](docs/WIZARD.md)，但绝不代碰 token。 |
 | "让它每 5 分钟静默刷新。" | 按 `docs/SETUP.md` §5 配置隐藏计划任务（Task Scheduler / launchd / systemd timer）。 |
 | "接入 X 服务。"（不在 21 家之内） | 仅当上游 Token Monitor 有现成探针时：按 `docs/SETUP.md` §7 逐字 vendor 进来并接一行 `collect.js`。这里不发明协议。 |
 
@@ -92,7 +92,7 @@ OpenRouter · GitHub Copilot · DeepSeek · MiniMax · Grok · Kiro · Qoder ·
 | [docs/SETUP.md](docs/SETUP.md) | 面向 agent 的安装与排障指南（点亮矩阵、排障手册、平台矩阵） |
 | [docs/AGENT.md](docs/AGENT.md) | Agent 三步接线 |
 | [docs/PROVIDERS.md](docs/PROVIDERS.md) | 全部 21 家的凭据来源 |
-| [docs/WIZARD.md](docs/WIZARD.md) | 仅限人工的 Kimi 月度池 cookie 粘贴向导 |
+| [docs/WIZARD.md](docs/WIZARD.md) | 仅限人工的 Kimi 月度池 refresh_token 粘贴向导 |
 | [skill/quota-floater/SKILL.md](skill/quota-floater/SKILL.md) | 可直接投放的 agent 技能 |
 
 ## 许可证

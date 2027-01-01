@@ -10,7 +10,7 @@ const { spawnSync } = require('node:child_process');
 
 const { fetchKimiLimits, parseKimiMembershipStats, KIMI_MEMBERSHIP_STATS_URL } = require('./vendor/tm-shared/kimiLimits');
 const { BROWSER_USER_AGENT } = require('./vendor/tm-shared/browserUserAgent');
-const { resolveKimiWebAuth } = require('./kimi-web-auth');
+const { ensureKimiWebAuth } = require('./kimi-web-auth');
 const { fetchZaiLimits } = require('./vendor/tm-shared/zaiLimits');
 const { probe: probeCursor } = require('./vendor/tm-shared/cursorProbe');
 const {
@@ -332,8 +332,8 @@ function minRemain(windows) {
 async function collectKimi() {
   const key = await refreshKimiAccess() || userEnv('KIMI_CODE_API_KEY') || readTmProvider('kimi', 'apiKey');
   if (!key) return null;
-  const web = resolveKimiWebAuth();
-  if (web) log(`kimi web-auth source=${web.source}`);
+  const web = await ensureKimiWebAuth();
+  if (web) log(`kimi web-auth source=${web.source}${web.error ? ` (${web.error})` : ''}`);
   else log('kimi web-auth missing');
   const raw = await fetchKimiLimits({
     kimiApiKey: key,

@@ -72,8 +72,8 @@ tk `pady` is int-only. Adjacent cards use `CARD_PADY = (5, 4)` → **9px** gap. 
 
 ### Kimi month
 
-`GetSubscriptionStats` needs the **www.kimi.com** session cookie named `kimi-auth`.
+`GetSubscriptionStats` (`https://www.kimi.com/apiv2/kimi.gateway.membership.v2.MembershipService/GetSubscriptionStats`) needs the **www.kimi.com** website session: a 15-minute `access_token` plus a 90-day rotating `refresh_token` that the web app keeps in localStorage. `secrets.json` holds them as `kimi-auth` / `kimi-refresh`; `ensureKimiWebAuth()` (`kimi-web-auth.js`) renews the access token via `auth.kimi.com …/AuthService/RefreshToken` whenever less than 2 minutes remain, so the card stays live for the refresh token's lifetime. The `kimi-auth` cookie on kimi.com is a stale 2026-08 token — do not chase it.
 
 kimi-code OAuth (`~/.kimi-code/credentials/kimi-code.json`) covers 5h + week only.
 
-Human paste path: [WIZARD.md](WIZARD.md). Agents should first try `KIMI_AUTH_TOKEN`, `secrets.json`, then local Chrome / Edge / Kimi desktop cookies (`kimi-web-auth.js`). Do not paste the cookie into chat.
+Human paste path: [WIZARD.md](WIZARD.md) (paste the `refresh_token`). Agents should first try `secrets.json`, then `KIMI_AUTH_TOKEN`, then local Chrome / Edge / Kimi desktop cookies (`kimi-web-auth.py`). Pipe tokens into `kimi-auth-wizard-io.js write` via stdin; do not paste either token into chat.

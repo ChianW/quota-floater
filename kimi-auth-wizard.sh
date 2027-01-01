@@ -188,7 +188,7 @@ TOTAL_STAGES=4
 cd "$(dirname "${BASH_SOURCE[0]}")"
 IO="node kimi-auth-wizard-io.js"
 
-banner "Kimi website kimi-auth (quota-floater month)"
+banner "Kimi website session (quota-floater month)"
 
 # ── Stage 1: open site ────────────────────────────────────────────────────
 stage "Open www.kimi.com"
@@ -197,18 +197,19 @@ step "Confirm you are logged in. If you see a login wall, sign in first."
 step "Stay on www.kimi.com (website session, not kimi-code)."
 pause "Logged in? Press Enter"
 
-# ── Stage 2: copy cookie, hidden paste, write secrets.json ────────────────
-stage "Copy kimi-auth into secrets.json"
+# ── Stage 2: copy refresh_token, hidden paste, write secrets.json ─────────
+stage "Copy the Kimi refresh token into secrets.json"
 STATUS=$($IO status)
 note "current secrets.json: $STATUS"
 if [[ "$STATUS" == *'"ok":true'* ]]; then
   say "secrets.json already has a live session — skip paste."
 else
-  step "F12 → Application → Cookies → https://www.kimi.com"
-  step "Click the cookie named kimi-auth."
-  step "Copy the Value only — not the Name (kimi-auth). Quotes are stripped."
+  step "On www.kimi.com press F12 → Application → Local Storage → https://www.kimi.com"
+  step "Find the row named refresh_token and copy its Value (long text starting with eyJ)."
+  step "Copy the Value only — not the name. Quotes are stripped."
+  step "It lasts 90 days; the floater renews the 15-minute access token by itself."
   step "Do not paste it into chat."
-  ask_secret KIMI_AUTH "Paste kimi-auth (hidden, not shown):"
+  ask_secret KIMI_AUTH "Paste refresh_token (hidden, not shown):"
   if [[ -z "${KIMI_AUTH:-}" ]]; then
     warn "empty value — nothing written"
     exit 1

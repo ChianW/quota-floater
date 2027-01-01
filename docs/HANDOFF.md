@@ -35,10 +35,10 @@
 | `secrets.json` | 仅 `{ "kimi-auth": "..." }`（gitignored，禁止打包/打印） |
 | `ag-endpoint.json` | AG LS 端口/CSRF 缓存（gitignored，禁止打印） |
 | `floater.log` | 采集/UI 日志（gitignored） |
-| `kimi-web-auth.js` | 解析网站 `kimi-auth`：secrets → env → 本机 cookie 库 |
-| `kimi-web-auth.py` | 读 Kimi 桌面 / Chrome / Edge 的 `kimi-auth` cookie |
-| `kimi-auth-wizard.sh` | **人类**粘贴网站 cookie 的 4 阶段向导（agent 禁止跑交互向导） |
-| `kimi-auth-wizard-io.js` | wizard 的 `status` / `write` / `verify` / `restart` / `collect`，永不打印 token |
+| `kimi-web-auth.js` | 解析网站会话：`ensureKimiWebAuth()` = secrets.json（access 剩 <2 min 时用 `kimi-refresh` 调 `auth.kimi.com …/RefreshToken` 换新并写回，带文件锁）→ env → 本机 cookie 库 |
+| `kimi-web-auth.py` | 读 Kimi 桌面 / Chrome / Edge 的 `kimi-auth` cookie（旧路径；kimi.com 的 cookie 已是过期令牌，活会话在 localStorage） |
+| `kimi-auth-wizard.sh` | **人类**粘贴网站 `refresh_token` 的 4 阶段向导（agent 禁止跑交互向导） |
+| `kimi-auth-wizard-io.js` | wizard 的 `status` / `write` / `verify` / `restart` / `collect`，永不打印 token；`write` 经 stdin 也接受 refresh token |
 | `README.md` / `README.txt` | 人类/英文入口 |
 | `LICENSE` | 本项目 MIT（Copyright 2026 Quota Floater authors） |
 | `NOTICE` | 上游 TM MIT 致谢（Copyright 2026 Javis） |
@@ -224,7 +224,7 @@ cd /d C:\Users\wangq\Desktop\quota-floater
 | 池 | 凭据 | 路径 / 变量名 |
 | --- | --- | --- |
 | 5h + week | kimi-code OAuth / API key | `~\.kimi-code\credentials\kimi-code.json`；`KIMI_CODE_API_KEY`；TM `credentials.providers.kimi.apiKey` |
-| **month** | 网站 cookie **`kimi-auth`** | 解析顺序（代码）：`secrets.json` → 进程/User env `KIMI_AUTH_TOKEN` / `KIMI_MANUAL_COOKIE` → `kimi-web-auth.py`（kimi-desktop / Chrome / Edge）。字段名：`kimi-auth` / `kimiAuth` / `KIMI_AUTH_TOKEN` / `kimiAuthToken` |
+| **month** | 网站会话 **access token**（15 min）+ **refresh token**（90 d，轮换） | 解析顺序（代码）：`secrets.json`（`kimi-auth` 剩 <2 min 时用 `kimi-refresh` 自动换新并写回）→ 进程/User env `KIMI_AUTH_TOKEN` / `KIMI_MANUAL_COOKIE` → `kimi-web-auth.py`（kimi-desktop / Chrome / Edge）。字段名：`kimi-auth` / `kimiAuth` / `KIMI_AUTH_TOKEN` / `kimiAuthToken`；refresh 只认 `kimi-refresh` / `kimiRefresh` |
 
 kimi-code JWT（`scope=kimi-code`）**不是**网站会话。User 环境里的 `KIMI_AUTH_TOKEN` 经常是过期的 kimi-code JWT——所以代码 **先读 `secrets.json`**。
 
@@ -292,7 +292,7 @@ wizard 重启浮窗同样带 Name 过滤：`Name='pythonw.exe'` 再匹配命令�
 
 | 项 | 状态 | 不要做 |
 | --- | --- | --- |
-| Kimi **月池** | 未接通。需要 **未过期** 的 www.kimi.com `kimi-auth`。OAuth 不够。旧网站会话曾于 2026-08-15 过期。向导已写，方案未闭环。**2027-01-01 复核**：`secrets.json` 里仍是那把过期会话（`status` → exp 2026-08-15、live 401）；本机 Chrome/Edge cookie 库也没有活会话（`kimi-web-auth.py` → `edge_unusable`）→ 只能由人走 `docs/WIZARD.md`。另一个隐患：`kimi-web-auth.js` 的 `fromSecretsFile()` 带 `allowExpired: true`，过期 token 会短路，永远走不到 cookie 路径。 | 不要把 kimi-code JWT 当月池；不要把 cookie 贴进聊天；不要编一个月接口 |
+| Kimi **月池** | **2027-01-01 已接通并自动化**。根因不是"拿不到 cookie"：`kimi-auth` cookie 在 kimi.com 上已是一把 2026-08-15 过期的旧令牌（`/apiv2 … GetSubscriptionStats` 401），网页版现在把会话放在 localStorage——`access_token`（15 min）+ `refresh_token`（90 d，每次使用即轮换）。已把两者经 stdin 写入 `secrets.json`（`kimi-auth` / `kimi-refresh`，`write` → live=200），`collect.js` 改走 `ensureKimiWebAuth()`：access 剩 <2 min 自动 POST `auth.kimi.com/api/account.gateway.v1.AuthService/RefreshToken` 并写回（文件锁防并发轮换；`secrets.json*` 全部 gitignore）。实测：两进程并发触发续期，一个换新、一个等锁后读到新令牌，refresh 轮到 2027-04-01。旧的 `allowExpired` 短路隐患一并修掉（过期 secrets token 现在排在 env/cookie 之后）。 | 不要把 kimi-code JWT 当月池；不要把任一 token 打进聊天；refresh token 90 天后（约 2027-04-01，每次轮换顺延）要重新从 localStorage 取；不要编月池接口 |
 | OpenCode Go | **2027-01-01 已解决**：旧 key（Console 默认 90 天）于 10-17 过期 → Console 新建永不过期、仅模型的 key「wangq-pc-clients (zcode/pi/opencode/AGI cron)」，写入 `~/.local/share/opencode/auth.json`、`~/.zcode/auth.json`、`~/.pi/agent/auth.json`（各留 `.bak-20270101-opencode-key`）、用户环境变量 `TOKEN_MONITOR_OPENCODE_API_KEY`、GitHub `ChianW/chian.io` secret `OPENCODE_GO_API_KEY`；`collect.js` → `opencode ok`，chat/completions 200（`billing_source: go`）。方法见方案库 `2027-01-01-opencode-go-expired-key-rotation-and-login-identity.md`。 | Console 账号是 email（`wong.chian@qq.com`），不是 GitHub/Google；不要把 key 打进聊天；再过期先查 Console 到期时间 |
 | Claude | **已接线**（2026-08-26，vendor `limitCollector.js` 整文件）。本机无凭据，只验证了 skip 路径；happy path 未在本机验证 | 首台真实 Claude 机器的验证结论记回 `docs/SETUP.md` |
 | Codex | **已接线**（同上）。本机无 `~\.codex\auth.json` | 同上 |

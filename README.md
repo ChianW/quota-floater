@@ -61,7 +61,7 @@ Say you want a card that isn't showing yet. Tell the agent in plain language:
 | "Add DeepSeek monitoring — I'll give you the key." | Sets User env `DEEPSEEK_API_KEY` (hand the key over the way you normally give your agent credentials; it never echoes it back), opens a new shell, re-probes — the card appears. |
 | "Why is my Claude card missing?" | Checks `~/.claude/.credentials.json`; if absent, tells you the one human step: log in once with the Claude Code CLI (or set `CLAUDE_WEB_COOKIE`), then verifies the card appears. |
 | "Show my Codex quota." | Checks `~/.codex/auth.json`; if absent, the human step is `codex login` (opens a browser). |
-| "My Kimi monthly quota isn't showing." | Runs `node kimi-auth-wizard-io.js status`; the monthly pool needs a www.kimi.com cookie paste — the agent walks you to [docs/WIZARD.md](docs/WIZARD.md) but never touches the cookie itself. |
+| "My Kimi monthly quota isn't showing." | Runs `node kimi-auth-wizard-io.js status`; the monthly pool needs a www.kimi.com `refresh_token` paste (renewed automatically for ~3 months) — the agent walks you to [docs/WIZARD.md](docs/WIZARD.md) but never touches the token itself. |
 | "Keep it refreshed every 5 minutes, silently." | Schedules a hidden task per `docs/SETUP.md` §5 (Task Scheduler / launchd / systemd timer). |
 | "Add provider X." (not among the 19) | Only if upstream Token Monitor has a probe: vendor it verbatim per `docs/SETUP.md` §7 and wire one `collect.js` row. Protocols are never invented here. |
 
@@ -98,7 +98,7 @@ full credential matrix in [docs/PROVIDERS.md](docs/PROVIDERS.md).
 | [docs/SETUP.md](docs/SETUP.md) | Agent setup & debug guide (turn-on matrix, playbooks, platform matrix) |
 | [docs/AGENT.md](docs/AGENT.md) | The 3-step agent hookup |
 | [docs/PROVIDERS.md](docs/PROVIDERS.md) | All 21 providers, credential sources |
-| [docs/WIZARD.md](docs/WIZARD.md) | Human-only Kimi month-pool cookie paste |
+| [docs/WIZARD.md](docs/WIZARD.md) | Human-only Kimi month-pool refresh-token paste |
 | [skill/quota-floater/SKILL.md](skill/quota-floater/SKILL.md) | Drop-in agent skill |
 
 ## License

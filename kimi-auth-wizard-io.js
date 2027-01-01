@@ -11,6 +11,9 @@ const {
   inspectKimiAuthPaste,
   decodeKimiJwtFlags,
   decodeKimiJwtPayload,
+  isKimiRefreshToken,
+  ensureKimiWebAuth,
+  refreshKimiWebAuth,
   SECRETS_PATH
 } = require('./kimi-web-auth');
 const {
@@ -22,16 +25,16 @@ const { BROWSER_USER_AGENT } = require('./vendor/tm-shared/browserUserAgent');
 const ROOT = __dirname;
 const SNAPSHOT_PATH = path.join(ROOT, 'snapshot.json');
 
-function readSecretsToken() {
+function readSecretsDoc() {
   try {
     const raw = fs.readFileSync(SECRETS_PATH);
     const text = raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf
       ? raw.subarray(3).toString('utf8')
       : raw.toString('utf8');
     const doc = JSON.parse(text);
-    return normalizeKimiAuth(doc && doc['kimi-auth']);
+    return doc && typeof doc === 'object' ? doc : {};
   } catch (_) {
-    return '';
+    return {};
   }
 }
 
@@ -42,6 +45,8 @@ function tokenMeta(token, live = null) {
     const buf = fs.readFileSync(SECRETS_PATH);
     meta.bom = buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf;
   } catch (_) { /* ignore */ }
+  const refreshFlags = decodeKimiJwtFlags(readSecretsDoc()['kimi-refresh']);
+  meta.refreshExp = refreshFlags.typ === 'refresh' ? refreshFlags.exp : null;
   if (!raw) return meta;
   const flags = decodeKimiJwtFlags(raw);
   meta.iss = flags.iss;
@@ -93,29 +98,35 @@ async function probeMembership(token) {
   return { status: res.status, fields, body };
 }
 
-function persistSecrets(clean) {
-  let prev = {};
-  try {
-    const raw = fs.readFileSync(SECRETS_PATH);
-    const text = raw[0] === 0xef && raw[1] === 0xbb && raw[2] === 0xbf
-      ? raw.subarray(3).toString('utf8')
-      : raw.toString('utf8');
-    prev = JSON.parse(text);
-    if (!prev || typeof prev !== 'object') prev = {};
-  } catch (_) {
-    prev = {};
-  }
+function persistSecrets(clean, refresh = '') {
+  const prev = readSecretsDoc();
   prev['kimi-auth'] = clean;
+  if (refresh) prev['kimi-refresh'] = refresh;
   fs.writeFileSync(SECRETS_PATH, `${JSON.stringify(prev)}\n`, { encoding: 'utf8' });
 }
 
-async function writeSecrets(token) {
-  const inspected = inspectKimiAuthPaste(token);
+// Accepts either the 15-minute access token or (preferred) the 90-day refresh token,
+// which is exchanged for a fresh access token and stored so the collector can keep renewing.
+async function writeSecrets(paste) {
+  const inspected = inspectKimiAuthPaste(paste);
   if (!inspected.token) {
     process.stderr.write(`token rejected: ${inspected.error}\n`);
     process.exit(1);
   }
-  const probe = await probeMembership(inspected.token);
+  let token = inspected.token;
+  let refresh = '';
+  if (isKimiRefreshToken(token)) {
+    const rotated = await refreshKimiWebAuth(token);
+    if (!rotated.accessToken) {
+      process.stderr.write(`token rejected: RefreshToken ${rotated.error}\n`);
+      process.exit(1);
+    }
+    token = rotated.accessToken;
+    refresh = rotated.refreshToken;
+    // the exchange consumes the pasted refresh token: keep the rotated pair before anything else can fail
+    persistSecrets(token, refresh);
+  }
+  const probe = await probeMembership(token);
   if (probe.status === 401 || probe.status === 403) {
     process.stderr.write(`token rejected: GetSubscriptionStats ${probe.status}\n`);
     process.exit(1);
@@ -124,13 +135,14 @@ async function writeSecrets(token) {
     process.stderr.write(`GetSubscriptionStats ${probe.status || 'error'} fields=${probe.fields || 'none'}\n`);
     process.exit(1);
   }
-  persistSecrets(inspected.token);
-  const meta = tokenMeta(inspected.token, 200);
-  process.stdout.write(`wrote secrets.json exp=${meta.exp} iss=${meta.iss} app_id=${meta.app_id} live=200\n`);
+  persistSecrets(token, refresh);
+  const meta = tokenMeta(token, 200);
+  process.stdout.write(`wrote secrets.json exp=${meta.exp} iss=${meta.iss} app_id=${meta.app_id} live=200 refresh=${meta.refreshExp || 'none'}\n`);
 }
 
 async function verify() {
-  const token = readSecretsToken();
+  const web = await ensureKimiWebAuth();
+  const token = web ? web.token : '';
   if (!token) {
     process.stderr.write('secrets empty\n');
     process.exit(1);
@@ -213,7 +225,9 @@ function collectOnce() {
 async function main() {
   const cmd = process.argv[2] || '';
   if (cmd === 'status') {
-    const token = readSecretsToken();
+    // renews secrets.json first when the stored access token is stale
+    const web = await ensureKimiWebAuth();
+    const token = web ? web.token : '';
     if (!token) {
       process.stdout.write(JSON.stringify(tokenMeta('')) + '\n');
       return;

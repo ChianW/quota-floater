@@ -41,6 +41,7 @@ DeepSeek / OpenCode Go peak line:
 Card gap: 9px (tk pady is int-only; 9.3 is not possible).
 
 Kimi monthly quota (www.kimi.com):
-  Needs website cookie kimi-auth. kimi-code OAuth cannot read it.
-  Auto: env KIMI_AUTH_TOKEN, secrets.json, Kimi desktop / Chrome / Edge cookies.
-  Manual: docs/WIZARD.md (do not paste the cookie into chat).
+  Needs the www.kimi.com website session (access + refresh token in secrets.json,
+  renewed automatically). kimi-code OAuth cannot read it.
+  Auto: secrets.json, env KIMI_AUTH_TOKEN, Kimi desktop / Chrome / Edge cookies.
+  Manual: docs/WIZARD.md (do not paste either token into chat).

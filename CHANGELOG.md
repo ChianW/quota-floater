@@ -3,6 +3,26 @@
 All notable changes to Quota Floater are documented here. User-facing voice:
 what you can now do that you could not before.
 
+## [Unreleased]
+
+### Added
+
+- **Kimi month stays live on its own.** kimi.com now keeps its session as a
+  15-minute access token plus a 90-day refresh token (localStorage), not the old
+  `kimi-auth` cookie. `secrets.json` stores both (`kimi-auth` / `kimi-refresh`);
+  before each collect the floater renews the access token when less than 2
+  minutes remain and writes the rotated pair back, so the month window no longer
+  dies a quarter of an hour after you paste a token.
+- `kimi-auth-wizard-io.js write` accepts the refresh token too (paste it once,
+  valid for ~3 months instead of 15 minutes); `status` and `verify` renew first.
+
+### Fixed
+
+- An expired `secrets.json` token no longer short-circuits the env and cookie
+  fallbacks in the collector.
+- `secrets.json.tmp` / `secrets.json.refresh-lock` are git-ignored alongside
+  `secrets.json`.
+
 ## [0.1.2] - 2027-01-01
 
 ### Fixed
