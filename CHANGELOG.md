@@ -3,7 +3,7 @@
 All notable changes to Quota Floater are documented here. User-facing voice:
 what you can now do that you could not before.
 
-## [Unreleased]
+## [0.1.3] - 2027-01-01
 
 ### Added
 
